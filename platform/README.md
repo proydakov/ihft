@@ -13,6 +13,25 @@ struct trait
 
 It contains a lot of methods for detecting system configuration or change some runtime parameters.
 
+## API overview
+
+- thread affinity: `set_current_thread_cpu`, `reset_current_thread_cpu`;
+- thread naming and ids: `set_current_thread_name`, `get_thread_id`;
+- memory locking: `lock_memory_pages`;
+- low-latency CPU checks: `get_cpu_isolation_status`, `get_cpu_nohz_full_status`, `get_cpu_rcu_nocbs_status`;
+- hugepage discovery: `total_1gb_hugepages`, `total_2mb_hugepages`;
+- system tuning checks: `is_scaling_governor_use_performance_mode`, `is_hyper_threading_active`,
+  `is_swap_active`, `is_transparent_hugepages_active`;
+- machine information: `get_total_cpus`.
+
+The Linux implementation reads `/proc/cmdline`, `/proc/meminfo`, `/proc/swaps` and `/sys`. On macOS, Linux-specific
+detectors are conservative stubs (`false`/`0`/`true`) and should not be treated as real low-latency validation.
+
+## CPU lists
+
+[process_cpu_list.h](include/platform/process_cpu_list.h) parses CPU lists such as `1,2,3` and `1-3,5-7`.
+The current implementation caps ids at `cmdline::MAX_CPUS` (1024).
+
 ## Examples
 
 [set_thread_cpu example](example/set_thread_cpu.cpp)

@@ -1,36 +1,74 @@
 # ihft::types
 
-This module contains the code of basic auxiliary types that are missing in the current standard library.
+This module contains small auxiliary types that are missing from the current standard library.
 
-The box is memory control primitive. It has functionality similar to unique_ptr, but it doesn't call a delete, instead of this it calls destroy_at at destructor. It is useful with manually memory placed objects. [The source code: [box](include/types/box.h)].
+## box
+
+`box<T>` owns a manually placed object and calls `std::destroy_at` on destruction instead of `delete`.
+It is useful together with arena or fixed-pool allocation.
 
 ```cpp
-namespace ihft::types
-{
-
 template<typename Type>
-class box final
+class box final;
 ```
 
-The type of delegate for calling a function over an interface without ownership. It provides a similar call price, but significantly benefits in the speed of construction, because it doesn't pack an extra data in a local buffer or heap. [The source code: [function_ref](include/types/function_ref.h)].
+Check `has_value()` before using `operator T const&`; a moved-from or released `box` is empty.
+
+Source: [box.h](include/types/box.h)
+
+## function_ref
+
+`function_ref<Ret(Params...)>` is a non-owning reference to a callable. It avoids heap allocation and is intended
+for function parameters that are not stored beyond the call.
 
 ```cpp
-namespace ihft::types
-{
-
 template<typename Ret, typename ... Params>
-class function_ref<Ret(Params...)> final
+class function_ref<Ret(Params...)> final;
 ```
 
-The type of function result. It contains result type or error type and provides cozy interface. [The source code: [result](include/types/result.h)].
+The callable must outlive the `function_ref`. Do not store a `function_ref` built from a temporary, and check
+`operator bool` before calling an empty instance.
+
+Source: [function_ref.h](include/types/function_ref.h)
+
+## result
+
+`result<T, E>` contains either a value or an error.
 
 ```cpp
-namespace ihft::types
-{
-
 template<typename Type, typename Error>
-class result final
+class result final;
 ```
+
+Check `succeeded()`/`failed()` (or `operator bool`) before calling `value()` or `error()`.
+
+Source: [result.h](include/types/result.h)
+
+## scope_exit
+
+`scope_exit` runs a callable from its destructor unless `release()` was called. It is move-only.
+
+```cpp
+auto guard = make_scope_exit([&] {
+    cleanup();
+});
+```
+
+Use it for rollback/cleanup paths; keep the callable non-throwing.
+
+Source: [scope_exit.h](include/types/scope_exit.h)
+
+## temp_file
+
+`temp_file` is a test helper: it writes initial content to a file and removes it on destruction.
+
+```cpp
+temp_file file("config.toml", toml_text);
+```
+
+It does not report open/write failures, so production code should use a checked file abstraction.
+
+Source: [temp_file.h](include/types/temp_file.h)
 
 ## Benchmarks
 

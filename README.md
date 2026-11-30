@@ -97,7 +97,7 @@ The IHFT framework requires:
   - [x] smart serializer for input arguments
   - [x] compile-time formatting pattern check
   - [x] wait-free implementation
-  - [x] log pount source file and thread info
+  - [x] log point source file and thread info
   - [ ] std::format as formatting backend
   - [x] std::source_location as log point source
   - [x] documentation with pictures
@@ -138,11 +138,17 @@ The IHFT framework requires:
 
 [Engine](engine/README.md)
 
+[Logger](logger/README.md)
+
 [Memory](memory/README.md)
 
 [Misc](misc/README.md)
 
+[Network](network/README.md)
+
 [Platform](platform/README.md)
+
+[Timer](timer/README.md)
 
 [Types](types/README.md)
 
