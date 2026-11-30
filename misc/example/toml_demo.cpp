@@ -43,11 +43,14 @@ int main()
 
     // get key-value pairs
     std::string_view library_name = config["library"]["name"].value_or(std::string_view(""));
-    if (config["library"]["authors"].is_array())
+
+    std::string_view library_author;
+    if (auto const* authors = config["library"]["authors"].as_array(); authors != nullptr && not authors->empty())
     {
-        std::cout << "len: " << config["library"]["authors"].as_array()->size() << "\n";
+        std::cout << "len: " << authors->size() << "\n";
+        library_author = (*authors)[0].value_or(std::string_view(""));
     }
-    std::string_view library_author = config["library"]["authors"][0].value_or(std::string_view(""));
+
     int64_t depends_on_cpp_version = config["dependencies"]["version"].value_or(0);
 
     std::cout << "library_name: " << library_name << "\n";
