@@ -28,13 +28,14 @@ int main()
 {
     logger_adapter::change_mode(logger_adapter::mode_t::async);
 
-    unsigned const cpus = std::max(1u, trait::get_total_cpus() - 1);
-    trait::set_current_thread_cpu(cpus);
+    unsigned const total_cpus = std::max(1u, trait::get_total_cpus());
+    unsigned const worker_cpus = total_cpus > 1 ? total_cpus - 1 : 1;
+    trait::set_current_thread_cpu(total_cpus - 1);
 
     std::atomic<std::uint64_t> alive{};
     std::vector<std::thread> threads;
 
-    for(unsigned i = 0; i < cpus; i++)
+    for(unsigned i = 0; i < worker_cpus; i++)
     {
         alive++;
 

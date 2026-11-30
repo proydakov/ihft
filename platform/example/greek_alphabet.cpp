@@ -71,7 +71,10 @@ int main()
     {
         threads.emplace_back([i](){
             auto const ptr = greek_alphabet_utf8[i];
-            ihft::platform::trait::set_current_thread_name(ptr);
+            if (not ihft::platform::trait::set_current_thread_name(ptr))
+            {
+                std::cerr << "failed to set thread name\n";
+            }
 
             using namespace std::chrono_literals;
             std::this_thread::sleep_for(60s);

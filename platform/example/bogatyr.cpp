@@ -8,9 +8,9 @@
 #include <algorithm>
 
 [[maybe_unused]] inline constexpr const char * const russian_bogatyrs[] = {
-    "Добрыня Никитич",
-    "Илья Муромец",
-    "Алёша Попович"
+    "Добрыня",
+    "Илья",
+    "Алёша"
 };
 
 int main()
@@ -21,7 +21,10 @@ int main()
     {
         threads.emplace_back([i](){
             auto const ptr = russian_bogatyrs[i];
-            ihft::platform::trait::set_current_thread_name(ptr);
+            if (not ihft::platform::trait::set_current_thread_name(ptr))
+            {
+                std::cerr << "failed to set thread name\n";
+            }
 
             using namespace std::chrono_literals;
             std::this_thread::sleep_for(60s);

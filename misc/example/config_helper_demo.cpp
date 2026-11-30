@@ -6,7 +6,7 @@
 #include <iostream>
 #include <string_view>
 
-using namespace ihft:: misc;
+using namespace ihft::misc;
 
 const char * const FNAME = "table.toml";
 
@@ -34,5 +34,5 @@ int main()
     // re-serialize as TOML
     std::cout << config << "\n";
 
-    return 1;
+    return 0;
 }

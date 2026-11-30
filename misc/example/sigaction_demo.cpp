@@ -8,18 +8,11 @@
 #include <unistd.h>
 #include <string.h>
 
-constexpr int SLEEP_TIME = 9;
-
-void mysignal(int signal)
+void mysa_sigaction(int, siginfo_t*, void*)
 {
-    printf("In mysignal: %s.\n", strsignal(signal));
-    sleep(SLEEP_TIME);
-}
-
-void mysa_sigaction(int signal, siginfo_t* info, void* context)
-{
-    printf("In mysa_sigaction: %s info: %p context: %p.\n", strsignal(signal), (void*)info, (void*)context);
-    sleep(SLEEP_TIME);
+    // Only async-signal-safe operations are allowed in a signal handler.
+    constexpr char message[] = "In mysa_sigaction\n";
+    [[maybe_unused]] auto const written = ::write(STDOUT_FILENO, message, sizeof(message) - 1);
 }
 
 void set_new_signal(int signal, struct sigaction& newhandler, const char * const name)
@@ -38,9 +31,8 @@ int main()
 
     struct sigaction newhandler;
     memset(&newhandler, 0, sizeof(newhandler));
-    newhandler.sa_handler = mysignal;
     newhandler.sa_sigaction = &mysa_sigaction;
-    newhandler.sa_flags = 0;
+    newhandler.sa_flags = SA_SIGINFO;
 
     sigemptyset(&newhandler.sa_mask);
     //sigaddset(&newhandler.sa_mask, SIGINT);
