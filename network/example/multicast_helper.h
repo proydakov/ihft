@@ -113,18 +113,16 @@ inline std::optional<int> create_multicast_listener(const char* const group, con
     }
 
     //
-    // set up destination address
+    // Bind to the wildcard address. The multicast group is selected below
+    // with IP_ADD_MEMBERSHIP; binding to the group address is less portable.
     //
-    struct sockaddr_in addr;
-    std::memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_addr = *group_address;
-    addr.sin_port = htons(port);
+    struct sockaddr_in bind_address;
+    std::memset(&bind_address, 0, sizeof(bind_address));
+    bind_address.sin_family = AF_INET;
+    bind_address.sin_addr.s_addr = htonl(INADDR_ANY);
+    bind_address.sin_port = htons(port);
 
-    //
-    // bind to receive address
-    //
-    if (bind(fd, (struct sockaddr*) &addr, sizeof(addr)) < 0)
+    if (bind(fd, (struct sockaddr*) &bind_address, sizeof(bind_address)) < 0)
     {
         std::perror("bind");
         close(fd);
