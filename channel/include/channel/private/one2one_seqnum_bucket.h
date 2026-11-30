@@ -4,7 +4,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "channel_helper.h"
+#include "../channel_helper.h"
 
 namespace ihft::channel::impl
 {

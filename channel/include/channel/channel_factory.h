@@ -1,5 +1,7 @@
 #pragma once
 
+#include "channel_helper.h"
+
 #include <memory>
 #include <vector>
 #include <optional>
@@ -41,6 +43,14 @@ public:
 
     template<typename queue_t>
     using opc_t = std::optional<pc_t<queue_t>>;
+
+    // Rounds a requested queue capacity exactly as the queue does.
+    // counter_t is the queue's seqnum counter type.
+    template<typename counter_t>
+    static constexpr std::size_t capacity_for(std::size_t requested) noexcept
+    {
+        return impl::channel_helper::to2pow<counter_t>(requested);
+    }
 
     // factory methods
 
