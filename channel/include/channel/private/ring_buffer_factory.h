@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdlib>
 #include <memory>
 
 namespace ihft::channel::impl
@@ -16,6 +17,12 @@ public:
 
         auto reg_allocator(std::move(region_allocator));
         auto ptr = reg_allocator.allocate(n);
+        if (ptr == nullptr) [[unlikely]]
+        {
+            // Allocation is a setup-time precondition; continuing would
+            // construct buckets through a null pointer.
+            std::abort();
+        }
         std::uninitialized_default_construct_n(ptr, n);
 
         std::shared_ptr<bucket_type> buffer(ptr, [
@@ -36,6 +43,10 @@ public:
 
         auto reg_allocator(std::move(region_allocator));
         auto ptr = reg_allocator.allocate(n);
+        if (ptr == nullptr) [[unlikely]]
+        {
+            std::abort();
+        }
         std::uninitialized_default_construct_n(ptr, n);
 
         std::shared_ptr<bucket_type> buffer(ptr, [

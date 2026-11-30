@@ -2,6 +2,7 @@
 
 #include <constant/constant.h>
 
+#include <cstdlib>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -36,6 +37,12 @@ namespace ihft::memory
             , m_allocator(allocator)
         {
             m_data = m_allocator.allocate(m_size);
+            if (m_data == nullptr) [[unlikely]]
+            {
+                // The pool is a setup-time resource; there is no valid empty
+                // state to expose to the caller.
+                std::abort();
+            }
         }
 
         stream_fixed_pool_allocator(std::size_t queue_capacity, const RegionAllocator& allocator = RegionAllocator())
