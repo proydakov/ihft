@@ -6,6 +6,8 @@
 #include <cstring>
 #include <ctime>
 
+#include <unistd.h>
+
 int main(int argc, char* argv[])
 {
     if (argc < 4)
@@ -50,6 +52,7 @@ int main(int argc, char* argv[])
     if (::clock_gettime(CLOCK_REALTIME, &tp) != 0)
     {
         std::perror("clock_gettime");
+        close(sock);
         return EXIT_FAILURE;
     }
     long const start_ns = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
@@ -61,6 +64,7 @@ int main(int argc, char* argv[])
     if (len < 0)
     {
         std::perror("sendto");
+        close(sock);
         return EXIT_FAILURE;
     }
 
@@ -70,12 +74,14 @@ int main(int argc, char* argv[])
     if (received < 0)
     {
         std::perror("recvfrom");
+        close(sock);
         return EXIT_FAILURE;
     }
 
     if (::clock_gettime(CLOCK_REALTIME, &tp) != 0)
     {
         std::perror("clock_gettime");
+        close(sock);
         return EXIT_FAILURE;
     }
     long const end_ns = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
@@ -84,5 +90,6 @@ int main(int argc, char* argv[])
     buffer[static_cast<size_t>(received)] = '\0';
     std::printf("time delta: %ld nanoseconds, received: '%s'\n", delta, buffer);
 
+    close(sock);
     return EXIT_SUCCESS;
 }
