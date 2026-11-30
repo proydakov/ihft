@@ -23,7 +23,7 @@ class scope_exit final
 {
 public:
     template <typename Fp>
-    explicit scope_exit(Fp &&F)
+    explicit scope_exit(Fp &&F) noexcept(std::is_nothrow_constructible_v<Callable, Fp>)
         : m_exit_function(std::forward<Fp>(F))
         , m_engaged(true)
     {
@@ -40,7 +40,7 @@ public:
     scope_exit &operator=(scope_exit &&) = delete;
     scope_exit &operator=(const scope_exit &) = delete;
 
-    void release()
+    void release() noexcept
     {
         m_engaged = false;
     }

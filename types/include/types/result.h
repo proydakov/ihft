@@ -11,6 +11,8 @@
 // Class template result<T, E> is a vocabulary type which contains an expected value of type T, or an error E.
 //
 
+#include <type_traits>
+
 namespace ihft::types
 {
 
@@ -18,6 +20,9 @@ template<typename T, typename E>
 class result final
 {
 public:
+    // Проверка, что два типа не совпадают
+    static_assert(not std::is_same_v<T, E>);
+
     constexpr result(T data) : m_variant(std::move(data))
     {
     }

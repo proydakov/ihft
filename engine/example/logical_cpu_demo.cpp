@@ -21,6 +21,7 @@ std::chrono::nanoseconds calc_cpu_cycle()
         {
             res = delta;
         }
+        t1 = t2;
     }
 
     return res;
