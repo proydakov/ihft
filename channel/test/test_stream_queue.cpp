@@ -182,6 +182,20 @@ TEST_CASE("content allocator must cover the rounded queue capacity")
     REQUIRE( exact->producer.capacity() == 1024 );
 }
 
+TEST_CASE("channel_factory capacity_for matches queue rounding")
+{
+    REQUIRE( channel_factory::capacity_for<std::uint64_t>(0) == 4 );
+    REQUIRE( channel_factory::capacity_for<std::uint64_t>(1000) == 1024 );
+    REQUIRE( channel_factory::capacity_for<std::uint8_t>(1000) == 64 );
+
+    using queue_t = one2one_seqnum_stream_object_queue<std::size_t, dummy_pool_allocator>;
+    auto const capacity = channel_factory::capacity_for<std::uint64_t>(1000);
+    auto const opt = channel_factory::make<queue_t>(
+        1000, 1, std::make_unique<dummy_pool_allocator>(capacity + 1));
+    REQUIRE( opt.has_value() );
+    REQUIRE( opt->producer.capacity() == capacity );
+}
+
 template<typename Q>
 void one2_stream_queue_simple_write_and_read()
 {

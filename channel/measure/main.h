@@ -393,7 +393,9 @@ auto make_queue(std::size_t queue_size, std::size_t num_readers)
         std::unique_ptr<A> allocator;
         if constexpr(std::is_constructible_v<A, std::size_t>)
         {
-            allocator = std::make_unique<A>(queue_size);
+            // All measure queues use the default std::uint64_t counter.
+            auto const capacity = ihft::channel::channel_factory::capacity_for<std::uint64_t>(queue_size);
+            allocator = std::make_unique<A>(capacity);
         }
         else
         {
