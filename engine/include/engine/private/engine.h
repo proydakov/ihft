@@ -17,6 +17,9 @@ class engine
 public:
     using engine_result_t = ihft::types::result<engine, std::string>;
 
+    // The stop flag is borrowed, not owned: it must outlive the returned engine
+    // and all of its worker threads. engine_main keeps it in a global for this
+    // reason. The engine only reads the flag and never extends its lifetime.
     static engine_result_t create(cpus_config, task_storage, std::atomic_bool const&);
     ~engine();
 
