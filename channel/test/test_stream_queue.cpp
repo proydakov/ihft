@@ -366,8 +366,7 @@ void one2_stream_queue_concurrent_write_and_read(std::size_t readers_count)
         threads.emplace_back([
             reader = std::move(readers[i]),
             &producer_done,
-            &failures,
-            total_events
+            &failures
         ]() mutable
         {
             std::size_t expected = 0;
