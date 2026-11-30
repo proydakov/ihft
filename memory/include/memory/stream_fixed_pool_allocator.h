@@ -114,8 +114,15 @@ namespace ihft::memory
 
         [[nodiscard]] T* active_slab() const noexcept
         {
-            auto& res = m_data[m_next];
-            return reinterpret_cast<T*>(&res.data);
+            if (m_data != nullptr) [[likely]]
+            {
+                auto& res = m_data[m_next];
+                return reinterpret_cast<T*>(&res.data);
+            }
+            else [[unlikely]]
+            {
+                return nullptr;
+            }
         }
 
         void seek_to_next_slab() noexcept
