@@ -8,6 +8,7 @@
 #include <platform/platform.h>
 
 #include <mutex>
+#include <cstring>
 #include <cstdlib>
 #include <sstream>
 #include <iostream>
@@ -216,8 +217,10 @@ void logger_adapter::set_thread_name(const char * const tname) noexcept
     auto client = logger_client::get_this_thread_client();
     if (nullptr != client)
     {
+        const char* const real_tname = tname ? tname : "unknown";
+
         char array[16] = {'\0'};
-        strncpy(array, tname, strnlen(tname, sizeof(array) - 1));
+        strncpy(array, real_tname, strnlen(real_tname, sizeof(array) - 1));
         client->set_thread_name(array);
     }
 }
