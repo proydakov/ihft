@@ -7,6 +7,7 @@
 #include "arg_helper.h"
 #include "multicast_helper.h"
 
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -68,12 +69,17 @@ int main(int argc, char* argv[])
     {
         char buffer[64];
         std::memset(buffer, '\0', sizeof(buffer));
-        std::snprintf(buffer, sizeof(buffer), "Hello, World! Sequence: %u", i & 0xFF);
+        int const written = std::snprintf(buffer, sizeof(buffer), "Hello, World! Sequence: %u", i & 0xFF);
+        if (written < 0 || static_cast<std::size_t>(written) >= sizeof(buffer))
+        {
+            std::printf("failed to format hello message\n");
+            return EXIT_FAILURE;
+        }
 
         ssize_t const nbytes = sendto(
             fd,
             buffer,
-            sizeof(buffer),
+            static_cast<std::size_t>(written),
             0,
             (struct sockaddr*) &addr,
             sizeof(addr)
