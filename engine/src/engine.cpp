@@ -65,9 +65,13 @@ namespace ihft::engine::impl
                 }
 
                 while (not failed->load(std::memory_order_relaxed)
-                       and until.load(std::memory_order_relaxed)
-                       and task())
+                       and until.load(std::memory_order_relaxed))
                 {
+                    if (not task())
+                    {
+                        failed->store(true, std::memory_order_relaxed);
+                        break;
+                    }
                 }
             });
         }

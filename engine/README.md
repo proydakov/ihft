@@ -28,7 +28,7 @@ It provides a comprehensive functionality for:
 
 `engine` does not own the `std::atomic_bool` stop flag. It is a non-owning reference, so the flag must outlive the engine and all of its worker threads. `engine::join()` waits for the threads to finish, but it does not extend the flag lifetime. `engine_main()` uses a global flag for this reason. If `engine::create()` is used directly, keep the atomic flag alive until `join()` returns.
 
-A task should return after the flag becomes `false`, or observe the flag itself for long-running work; `join()` waits for every task to return.
+A task should return after the flag becomes `false`, or observe the flag itself for long-running work; `join()` waits for every task to return. A task returns `true` to continue and `false` to report failure; a `false` result marks the engine as failed, stops the other tasks, and makes `join()` return `false`.
 
 Demonstration in Linux (htop):
 

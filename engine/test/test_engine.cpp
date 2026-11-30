@@ -76,6 +76,43 @@ TEST_CASE("engine - duplicated tasks")
     REQUIRE(res.error() == "Invalid configuration. duplicated tasks: alpha");
 }
 
+TEST_CASE("engine - task failure is reported")
+{
+    auto const cpus_res = cpus_config::parse<test_platform>({{"alpha", 0}});
+    REQUIRE(cpus_res);
+
+    std::atomic_bool until{true};
+
+    task_storage storage;
+    storage.add_task("alpha", [](){
+        return false;
+    });
+
+    auto const res = engine::create(cpus_res.value(), std::move(storage), until);
+    REQUIRE(res);
+
+    REQUIRE_FALSE(res.value()->join());
+}
+
+TEST_CASE("engine - stop flag ends task successfully")
+{
+    auto const cpus_res = cpus_config::parse<test_platform>({{"alpha", 0}});
+    REQUIRE(cpus_res);
+
+    std::atomic_bool until{true};
+
+    task_storage storage;
+    storage.add_task("alpha", [&until](){
+        until.store(false);
+        return true;
+    });
+
+    auto const res = engine::create(cpus_res.value(), std::move(storage), until);
+    REQUIRE(res);
+
+    REQUIRE(res.value()->join());
+}
+
 TEST_CASE("engine - invalid assignment")
 {
     auto const cpus_res = cpus_config::parse<test_platform>({{"alpha", 7}, {"omega", 9}});
