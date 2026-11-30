@@ -1,4 +1,5 @@
 #include <platform/process_cpu_list.h>
+#include <platform/private/cmdline.h>
 
 #include <charconv>
 
@@ -22,7 +23,9 @@ void process_cpu_list(std::string_view cpus, types::function_ref<void(unsigned)>
             // only 1 cpu in section
             if (p == cpu.end())
             {
-                functor(result);
+                if (result < impl::cmdline::MAX_CPUS) {
+                    functor(result);
+                }
             }
             // range cpu in section
             else
@@ -36,7 +39,7 @@ void process_cpu_list(std::string_view cpus, types::function_ref<void(unsigned)>
                 auto const [to_p, to_ec] = std::from_chars(p + 1, cpu.end(), to_result);
                 if (to_ec == std::errc() && to_p == cpu.end() && result <= to_result)
                 {
-                    for(auto i = result;; i++)
+                    for(auto i = result; i < impl::cmdline::MAX_CPUS; i++)
                     {
                         functor(i);
                         if (i == to_result)

@@ -6,6 +6,10 @@
 
 #include <types/temp_file.h>
 
+#include <cstdint>
+#include <limits>
+#include <string>
+
 using namespace ihft::misc;
 using namespace ihft::types;
 using namespace ihft::engine;

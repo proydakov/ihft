@@ -122,10 +122,18 @@ TEST_CASE("process_cpu_list: ignores malformed tokens")
     REQUIRE( collect_cpu_list("5-3").empty() );
 }
 
-TEST_CASE("process_cpu_list: handles max unsigned boundary")
+TEST_CASE("process_cpu_list: caps ranges at MAX_CPUS")
 {
-    REQUIRE( collect_cpu_list("4294967295-4294967295") == std::vector<unsigned>{4294967295u} );
-    REQUIRE( collect_cpu_list("4294967294-4294967295") == std::vector<unsigned>{4294967294u, 4294967295u} );
+    constexpr std::size_t max_cpus = ihft::impl::cmdline::MAX_CPUS;
+
+    auto const capped = collect_cpu_list("0-4294967295");
+    REQUIRE( capped.size() == max_cpus );
+    REQUIRE( capped.front() == 0u );
+    REQUIRE( capped.back() == static_cast<unsigned>(max_cpus - 1) );
+
+    REQUIRE( collect_cpu_list("4294967295-4294967295").empty() );
+    REQUIRE( collect_cpu_list("4294967294-4294967295").empty() );
+    REQUIRE( collect_cpu_list("1000-4294967295").size() == max_cpus - 1000 );
 }
 
 TEST_CASE("cmdline ignores cpu ids outside the bitset")
