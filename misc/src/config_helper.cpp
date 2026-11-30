@@ -116,7 +116,7 @@ namespace ihft::misc
     {
         auto const& table = m_impl->table;;
 
-        auto const node_view = table[section][key];
+        auto const node_view = table.at_path(section)[key];
         if (auto const ptr = node_view.template as<T2>())
         {
             return ptr->get();
