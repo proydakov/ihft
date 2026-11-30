@@ -136,6 +136,14 @@ TEST_CASE("process_cpu_list: caps ranges at MAX_CPUS")
     REQUIRE( collect_cpu_list("1000-4294967295").size() == max_cpus - 1000 );
 }
 
+TEST_CASE("process_cpu_list: caps single cpu ids at MAX_CPUS")
+{
+    REQUIRE( collect_cpu_list("1023") == std::vector<unsigned>{1023u} );
+    REQUIRE( collect_cpu_list("1024").empty() );
+    REQUIRE( collect_cpu_list("4294967295").empty() );
+    REQUIRE( collect_cpu_list("1023,1024,1025") == std::vector<unsigned>{1023u} );
+}
+
 TEST_CASE("cmdline ignores cpu ids outside the bitset")
 {
     // 1100 >= cmdline::MAX_CPUS (1024) must be ignored instead of aborting.
