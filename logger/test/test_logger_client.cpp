@@ -42,6 +42,9 @@ TEST_CASE("log simple event")
 
     logger_adapter::replace_listener(std::move(uniq));
 
+    // A null replacement must not clear the current listener.
+    logger_adapter::replace_listener(nullptr);
+
     REQUIRE( logger_client::get_this_thread_client() );
 
     auto client = logger_client::get_this_thread_client();

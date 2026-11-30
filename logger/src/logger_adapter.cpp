@@ -143,6 +143,7 @@ bool logger_adapter::dispatch() noexcept
         std::unique_lock ulock(impl.mutex);
 
         size_t i = 0;
+        std::shared_ptr<logger_listener> listener;
 
         for(; i < impl.consumers.size(); i++)
         {
@@ -163,7 +164,7 @@ bool logger_adapter::dispatch() noexcept
                 stream.str(std::string{});
 
                 event_cref.print_args_to(stream);
-                auto listener = impl.listener;
+                listener = impl.listener;
 
                 // We must create a copy here to avoid UB
                 std::string copy = stream.str();
@@ -182,7 +183,10 @@ bool logger_adapter::dispatch() noexcept
         {
             ulock.lock();
 
-            impl.listener->flush();
+            if (listener)
+            {
+                listener->flush();
+            }
             impl.m_cindex += i + 1;
             impl.m_cindex %= impl.consumers.size();
         }
@@ -227,7 +231,7 @@ void logger_adapter::set_thread_name(const char * const tname) noexcept
 
 void logger_adapter::replace_listener(std::shared_ptr<logger_listener> listener) noexcept
 {
-    if (global_instance)
+    if (global_instance and listener)
     {
         auto& impl = *global_instance->m_impl;
         std::unique_lock lock(impl.mutex);
