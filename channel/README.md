@@ -11,9 +11,9 @@ This module contains code for working with channels. Channels help us transfer d
 The module contains an implementation for four types of channels:
 
 - one writer to one reader (aka single producer single consumer) for POD structs.
-- one writer to one reader (aka single producer single consumer) for complex moveable classes with RAII support.
-- one writer to each readers (aka single producer multiple consumer) for POD structs.
-- one writer to each readers (aka single producer multiple consumer) for complex moveable classes with RAII support.
+- one writer to one reader (aka single producer single consumer) for complex movable classes with RAII support.
+- one writer to each reader (aka single producer multiple consumer) for POD structs.
+- one writer to each reader (aka single producer multiple consumer) for complex movable classes with RAII support.
 
 ## Quick start
 
@@ -25,7 +25,7 @@ channel_factory::make<QUEUE_TYPE>(capacity, readers_count) -> optional{producer,
 channel_factory::make<QUEUE_TYPE>(capacity, readers_count, content_allocator) -> optional{producer, consumers}
 ```
 
-After successful creation, the user can start message passing. The developer can use reader and writer objects in arbitrary threads. A queue is represented on a user side by two objects - "reader" and "writer" which are movable only". Each writer and reader contains a shared pointer to a associated ring buffer. It will be thread-safe destroyed when the last writer and reader is destroyed.
+After successful creation, the user can start message passing. Reader and writer objects can be used in arbitrary threads. On the user side a queue is represented by two move-only objects: `reader` and `writer`. Each writer and reader holds a shared pointer to an associated ring buffer. The ring buffer is safely destroyed when the last writer and reader are destroyed.
 
 A typical usage scenario:
 
@@ -58,14 +58,14 @@ Let's look at the state of a single producer single consumer cyclic buffer with 
 
 | Ring buffer state | Description |
 | --- | --- |
-| ![initial](/.image/channel_initial.jpeg) | Initial state. The ring buffer is empty. The writer and reader sequence number is 0. All cells of the cyclic buffer contain the service value of the sequence number, which means that there is no data in the cell yet. |
-| ![somedata](/.image/channel_somedata.jpeg) | The ring buffer contains 3 elem. The writer sequence number is 3, the reader requence number still 0. The reader can read the data three times using the `try_read()` method. |
-| ![nodata](/.image/channel_nodata.jpeg) | The ring buffer is empty. The writer and reader sequence number is 3. If `try_read()` is called, the reader will receive an empty optional `std::nullopt`. |
-| ![full](/.image/channel_full.jpeg) | The ring buffer is full. The writer call `try_write()` will return `false`. The reader can read the data of `capacity()` attempts. The writer sequence number is 19, the reader sequence number is 3. |
+| ![initial](/.image/channel_initial.jpeg) | Initial state. The ring buffer is empty. The writer and reader sequence numbers are 0. All cells contain the service value that marks an empty slot. |
+| ![somedata](/.image/channel_somedata.jpeg) | The ring buffer contains 3 elements. The writer sequence number is 3, the reader sequence number is still 0. The reader can read three elements using `try_read()`. |
+| ![nodata](/.image/channel_nodata.jpeg) | The ring buffer is empty. The writer and reader sequence numbers are 3. If `try_read()` is called, the reader receives an empty optional `std::nullopt`. |
+| ![full](/.image/channel_full.jpeg) | The ring buffer is full. The writer's `try_write()` returns `false`. The reader can read `capacity()` elements before the writer can reuse the next slot. The writer sequence number is 19, the reader sequence number is 3. |
 
 ### Latency
 
-During the experiment with latency calculating, the writer thread sends the current high-resolution timestamp to the ring buffer and performs an operation to synchronize the cache memory between cores `fense`. By itself, writing to the queue does not lead to a `fense` call, this happens only in a specific testing scenario. At the same time, the reader's thread(s) receive events with a timestamp, get the current high-resolution timestamp and determine the difference between receiving and sending. Readers use the technique of calculating the maximum latency per interval to minimize memory access. [The full source code of measure](measure/data_latency.h). The test program uses thread binding to isolated processors.
+During the latency experiment, the writer thread sends the current high-resolution timestamp to the ring buffer and performs a cache synchronization `fence` between cores. Writing to the queue itself does not imply a fence; it is part of this measurement scenario. Reader threads receive timestamped events, read the current high-resolution timestamp and compute the difference between sending and receiving. Readers record the maximum latency per interval to reduce memory access. Each latency sample covers 32 events, so 512 million events produce 16 million samples. [The full measurement source](measure/data_latency.h). The test program binds threads to isolated processors.
 
 The test machine configuration:
 
@@ -112,7 +112,7 @@ Logical processors (System ID):
 Experiment: Single producer and single consumer.
 
 ```
-./measure_one2one_stream_pod_queue_latency 6,7 512
+./measure_one2one_stream_pod_queue_latency 6,7 512 4096
 usage: ./measure_one2one_stream_pod_queue_latency <cpu-list or #> <total_events> * 10^6 <queue_capacity>
 ```
 
@@ -123,7 +123,7 @@ usage: ./measure_one2one_stream_pod_queue_latency <cpu-list or #> <total_events>
 Experiment: Single producer and two consumers.
 
 ```
-./measure_one2each_stream_pod_queue_latency 6,7,8 2 512
+./measure_one2each_stream_pod_queue_latency 6,7,8 2 512 4096
 usage: ./measure_one2each_stream_pod_queue_latency <cpu-list or #> <num_readers> <total_events> * 10^6 <queue_capacity>
 ```
 
@@ -135,7 +135,7 @@ usage: ./measure_one2each_stream_pod_queue_latency <cpu-list or #> <num_readers>
 Experiment: Single producer and three consumers.
 
 ```
-/measure_one2each_stream_pod_queue_latency 6,7,8,9 3 512
+./measure_one2each_stream_pod_queue_latency 6,7,8,9 3 512 4096
 usage: ./measure_one2each_stream_pod_queue_latency <cpu-list or #> <num_readers> <total_events> * 10^6 <queue_capacity>
 ```
 
