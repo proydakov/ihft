@@ -11,6 +11,14 @@
 # $ echo 8 > /proc/sys/vm/nr_hugepages
 #
 
+set -euo pipefail
+
+[[ $EUID -eq 0 ]] || { echo "run as root"; exit 1; }
+
+command -v tuna >/dev/null || { echo "tuna not installed"; exit 1; }
+
+command -v sysctl >/dev/null || { echo "sysctl not installed"; exit 1; }
+
 if grep -q "isolcpus" /proc/cmdline; then
     echo isolcpus found
     CMDLINE=$(cat /proc/cmdline)
