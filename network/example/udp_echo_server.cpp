@@ -68,8 +68,11 @@ int main(int argc, char* argv[])
         // recvfrom may fill the whole buffer, so keep the terminator in bounds.
         size_t const term = (clen < sizeof(buffer)) ? clen : (sizeof(buffer) - 1);
         buffer[term] = '\0';
-        // inet_ntoa prints user friendly representation of the ip address
-        std::printf("received: '%s' from client %s:%d\n", buffer, inet_ntoa(client_address.sin_addr), ntohs(client_address.sin_port));
+        char client_ip[INET_ADDRSTRLEN];
+        std::printf("received: '%s' from client %s:%d\n",
+            buffer,
+            ihft::network::format_ipv4(client_address.sin_addr, client_ip),
+            ntohs(client_address.sin_port));
     }
 
     return EXIT_SUCCESS;
