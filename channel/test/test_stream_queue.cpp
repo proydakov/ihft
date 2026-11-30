@@ -7,9 +7,12 @@
 #include <channel/one2each_seqnum_stream_object_queue.h>
 
 #include <algorithm>
+#include <atomic>
 #include <limits>
 #include <memory>
 #include <thread>
+#include <utility>
+#include <vector>
 
 using namespace ihft::channel;
 
@@ -336,4 +339,90 @@ TEST_CASE("one2*_stream_queue stress write + read")
     one2_stream_queue_stress_write_and_read<one2one_seqnum_stream_object_queue<std::size_t, ihft::channel::impl::empty_allocator, std::uint8_t>>();
     one2_stream_queue_stress_write_and_read<one2each_seqnum_stream_pod_queue<std::size_t, std::uint8_t>>();
     one2_stream_queue_stress_write_and_read<one2each_seqnum_stream_object_queue<std::size_t, ihft::channel::impl::empty_allocator, std::uint8_t>>();
+}
+
+template<typename Q>
+void one2_stream_queue_concurrent_write_and_read(std::size_t readers_count)
+{
+    constexpr std::size_t qsize = 64;
+    constexpr std::size_t total_events = 4096;
+
+    auto opt = channel_factory::make<Q>(qsize, readers_count);
+    REQUIRE( opt.has_value() );
+    REQUIRE( opt->producer.capacity() == qsize );
+    REQUIRE( opt->producer.readers_count() == readers_count );
+
+    auto& writer = opt->producer;
+    auto& readers = opt->consumers;
+
+    std::atomic_bool producer_done{false};
+    std::atomic<std::size_t> failures{0};
+
+    std::vector<std::thread> threads;
+    threads.reserve(readers_count);
+
+    for(std::size_t i = 0; i < readers_count; i++)
+    {
+        threads.emplace_back([
+            reader = std::move(readers[i]),
+            &producer_done,
+            &failures,
+            total_events
+        ]() mutable
+        {
+            std::size_t expected = 0;
+
+            for(;;)
+            {
+                auto const value = reader.try_read();
+                if (value)
+                {
+                    if (static_cast<std::size_t>(*value) != expected)
+                    {
+                        failures.fetch_add(1, std::memory_order_relaxed);
+                    }
+
+                    expected++;
+                    continue;
+                }
+
+                if (producer_done.load(std::memory_order_acquire))
+                {
+                    break;
+                }
+
+                std::this_thread::yield();
+            }
+
+            if (expected != total_events)
+            {
+                failures.fetch_add(1, std::memory_order_relaxed);
+            }
+        });
+    }
+
+    for(std::size_t i = 0; i < total_events; i++)
+    {
+        while (not writer.try_write(std::size_t{i}))
+        {
+            std::this_thread::yield();
+        }
+    }
+
+    producer_done.store(true, std::memory_order_release);
+
+    for(auto& thread : threads)
+    {
+        thread.join();
+    }
+
+    REQUIRE( failures.load(std::memory_order_relaxed) == 0 );
+}
+
+TEST_CASE("one2*_stream_queue concurrent write + read")
+{
+    one2_stream_queue_concurrent_write_and_read<one2one_seqnum_stream_pod_queue<std::size_t>>(1);
+    one2_stream_queue_concurrent_write_and_read<one2one_seqnum_stream_object_queue<std::size_t>>(1);
+    one2_stream_queue_concurrent_write_and_read<one2each_seqnum_stream_pod_queue<std::size_t>>(2);
+    one2_stream_queue_concurrent_write_and_read<one2each_seqnum_stream_object_queue<std::size_t>>(2);
 }
