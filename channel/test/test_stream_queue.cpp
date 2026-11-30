@@ -320,6 +320,6 @@ TEST_CASE("one2*_stream_queue stress write + read")
 {
     one2_stream_queue_stress_write_and_read<one2one_seqnum_stream_pod_queue<std::size_t, std::uint8_t>>();
     one2_stream_queue_stress_write_and_read<one2one_seqnum_stream_object_queue<std::size_t, ihft::channel::impl::empty_allocator, std::uint8_t>>();
-    one2_stream_queue_stress_write_and_read<one2one_seqnum_stream_pod_queue<std::size_t, std::uint8_t>>();
-    one2_stream_queue_stress_write_and_read<one2one_seqnum_stream_object_queue<std::size_t, ihft::channel::impl::empty_allocator, std::uint8_t>>();
+    one2_stream_queue_stress_write_and_read<one2each_seqnum_stream_pod_queue<std::size_t, std::uint8_t>>();
+    one2_stream_queue_stress_write_and_read<one2each_seqnum_stream_object_queue<std::size_t, ihft::channel::impl::empty_allocator, std::uint8_t>>();
 }
