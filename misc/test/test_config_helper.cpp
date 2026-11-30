@@ -80,6 +80,21 @@ TEST_CASE("SUCCESS")
     REQUIRE( config.get_string("dependencies", "lang") == "C++" );
 }
 
+TEST_CASE("SUCCESS dotted section")
+{
+    temp_file file("test_misc_success_dotted_section.toml", COMPLEX_TOML_DOC);
+
+    auto result = config_helper::parse(file.fpath());
+
+    REQUIRE( result.succeeded() );
+
+    auto const& config = result.value();
+
+    REQUIRE( config.get_integer("engine.cpu", "alpha") == 7 );
+    REQUIRE( config.get_integer("engine.cpu", "omega") == 9 );
+    REQUIRE( config.get_integer("engine.cpu", "omicron") == 11 );
+}
+
 TEST_CASE("SUCCESS EXISTS")
 {
     temp_file file("test_misc_success_exists.toml", COMPLEX_TOML_DOC);
