@@ -31,6 +31,8 @@ inline std::optional<unsigned short> parse_port(char const* text) noexcept
     return static_cast<unsigned short>(value);
 }
 
+// The network module is IPv4-only by design: this parser intentionally does
+// not resolve hostnames or handle IPv6 addresses.
 inline std::optional<in_addr> parse_ipv4(char const* text) noexcept
 {
     if (text == nullptr)
