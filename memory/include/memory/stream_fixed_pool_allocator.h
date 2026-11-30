@@ -27,7 +27,7 @@ namespace ihft::memory
     public:
         using value_type = T;
 
-    public:
+    private:
         stream_fixed_pool_allocator(std::size_t queue_capacity, std::size_t extra, const RegionAllocator& allocator = RegionAllocator())
             : m_data(nullptr)
             , m_next(0)
@@ -36,15 +36,20 @@ namespace ihft::memory
             , m_size(queue_capacity + extra)
             , m_allocator(allocator)
         {
+            if (m_size == 0)
+            {
+                std::abort();
+            }
+
             m_data = m_allocator.allocate(m_size);
+
             if (m_data == nullptr) [[unlikely]]
             {
-                // The pool is a setup-time resource; there is no valid empty
-                // state to expose to the caller.
                 std::abort();
             }
         }
 
+    public:
         stream_fixed_pool_allocator(std::size_t queue_capacity, const RegionAllocator& allocator = RegionAllocator())
             : stream_fixed_pool_allocator(queue_capacity, 1, allocator)
         {

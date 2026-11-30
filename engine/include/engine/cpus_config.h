@@ -3,6 +3,7 @@
 #include <types/result.h>
 
 #include <map>
+#include <limits>
 #include <string>
 #include <cstdint>
 
@@ -26,10 +27,22 @@ public:
                 .append(cfg.source());
         }
 
+        bool error = false;
         std::map<std::string, unsigned> map;
         cfg.enumerate_integer(section, [&](std::string_view key, std::int64_t val) mutable {
+            if (val < 0 || val > std::numeric_limits<unsigned>::max()) {
+                error = true;
+            }
             map[std::string(key)] = static_cast<unsigned>(val);
         });
+
+        if (error) {
+            return std::string("Section [")
+                .append(section)
+                .append("] has invalid cpus at source: ")
+                .append(cfg.source());
+        }
+
         return parse<platform>(std::move(map));
     }
 

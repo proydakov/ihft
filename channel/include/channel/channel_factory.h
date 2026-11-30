@@ -83,7 +83,7 @@ public:
     template<typename queue_t, typename ca_t, typename d_t = std::default_delete<ca_t>>
     static opc_t<queue_t> make(size_t queue_capacity, size_t readers_count, std::unique_ptr<ca_t, d_t> content_allocator)
     {
-        if (0 == readers_count)
+        if (0 == readers_count || content_allocator == nullptr)
         {
             return std::nullopt;
         }

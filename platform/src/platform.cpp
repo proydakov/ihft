@@ -1,10 +1,11 @@
 #include <platform/platform.h>
 
 #include <thread>
+#include <cmath>
 
 namespace
 {
-    static const unsigned g_cpus{std::thread::hardware_concurrency()};
+    static const unsigned g_cpus{std::max(1u, std::thread::hardware_concurrency())};
 }
 
 #ifdef __linux__
