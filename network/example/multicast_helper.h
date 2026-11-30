@@ -19,8 +19,9 @@ namespace ihft::network
 inline std::optional<int> create_multicast_sender(const char* const source_iface)
 {
     in_addr source_address{};
-    source_address.s_addr = htonl(INADDR_ANY);
-    if (source_iface != nullptr)
+    bool const use_source = (source_iface != nullptr);
+
+    if (use_source)
     {
         auto const parsed = parse_ipv4(source_iface);
         if (not parsed)
@@ -45,12 +46,17 @@ inline std::optional<int> create_multicast_sender(const char* const source_iface
     // setup sender interface
     //
     // IP_MULTICAST_IF expects an interface address (struct in_addr), not the
-    // ip_mreq used by IP_ADD_MEMBERSHIP.
-    if (setsockopt(fd, IPPROTO_IP, IP_MULTICAST_IF, &source_address, sizeof(source_address)) < 0)
+    // ip_mreq used by IP_ADD_MEMBERSHIP. Only override the kernel's default
+    // interface selection when the user explicitly provided an address.
+    if (use_source)
     {
-        std::perror("setsockopt");
-        close(fd);
-        return std::nullopt;
+        if (setsockopt(fd, IPPROTO_IP, IP_MULTICAST_IF,
+                &source_address, sizeof(source_address)) < 0)
+        {
+            std::perror("setsockopt");
+            close(fd);
+            return std::nullopt;
+        }
     }
 
     return fd;
