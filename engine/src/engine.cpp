@@ -35,7 +35,7 @@ namespace ihft::engine::impl
                 return error + "task: [" + name + "] doesn't have logical cpu.";
             }
         }
-        return engine(std::move(cfg), std::move(storage), until);
+        return std::unique_ptr<engine>(new engine(std::move(cfg), std::move(storage), until));
     }
 
     engine::engine(cpus_config cfg, task_storage storage, std::atomic_bool const& until)
@@ -49,7 +49,9 @@ namespace ihft::engine::impl
                 ::abort();
             }
 
-            m_threads.emplace_back([&until, task = std::move(it->second), name = name, cpu = cpu]()
+            auto* const failed = &m_failed;
+
+            m_threads.emplace_back([&until, failed, task = std::move(it->second), name = name, cpu = cpu]()
             {
                 logical_cpu_impl<ihft::platform::trait> lcpu(cpu, name);
                 logger::logger_adapter::logger_client_thread_guard guard;
@@ -58,10 +60,15 @@ namespace ihft::engine::impl
 
                 if (not lcpu.bind())
                 {
-                    ::abort();
+                    failed->store(true, std::memory_order_relaxed);
+                    return;
                 }
 
-                while(until.load(std::memory_order_relaxed) and task());
+                while (not failed->load(std::memory_order_relaxed)
+                       and until.load(std::memory_order_relaxed)
+                       and task())
+                {
+                }
             });
         }
     }
@@ -71,7 +78,7 @@ namespace ihft::engine::impl
         join();
     }
 
-    void engine::join()
+    bool engine::join()
     {
         if (!m_joined)
         {
@@ -82,5 +89,7 @@ namespace ihft::engine::impl
 
             m_joined = true;
         }
+
+        return not m_failed.load(std::memory_order_relaxed);
     }
 }

@@ -246,7 +246,11 @@ namespace ihft::engine
         std::cout << "engine joining..." << std::endl;
 
         auto& engine = engine_res.value();
-        engine.join();
+        if (not engine->join())
+        {
+            std::cerr << "engine task failed to start or bind to CPU" << std::endl;
+            return EXIT_FAILURE;
+        }
 
         return EXIT_SUCCESS;
     }

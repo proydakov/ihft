@@ -6,6 +6,7 @@
 #include <types/result.h>
 
 #include <atomic>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -15,7 +16,7 @@ namespace ihft::engine::impl
 class engine
 {
 public:
-    using engine_result_t = ihft::types::result<engine, std::string>;
+    using engine_result_t = ihft::types::result<std::unique_ptr<engine>, std::string>;
 
     // The stop flag is borrowed, not owned: it must outlive the returned engine
     // and all of its worker threads. engine_main keeps it in a global for this
@@ -24,18 +25,19 @@ public:
     ~engine();
 
     engine(engine const&) = delete;
-    engine(engine&&) noexcept = default;
+    engine(engine&&) noexcept = delete;
 
     engine& operator=(engine const&) = delete;
     engine& operator=(engine&&) noexcept = delete;
 
-    void join();
+    bool join();
 
 private:
     engine(cpus_config, task_storage, std::atomic_bool const&);
 
 private:
     std::vector<std::thread> m_threads;
+    std::atomic_bool m_failed{false};
     bool m_joined;
 };
 
