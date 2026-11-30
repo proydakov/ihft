@@ -60,3 +60,14 @@ function(ihft_add_benchmark NAME)
         add_executable(${NAME} EXCLUDE_FROM_ALL ${NAME}.cpp)
     endif()
 endfunction()
+
+###############################################################################
+
+function(ihft_add_examples NAME IFILE)
+    if (IHFT_BUILD_EXAMPLES)
+        add_executable(${NAME} ${IFILE})
+    else()
+        # fake target to avoid problems with target_link_libraries
+        add_executable(${NAME} EXCLUDE_FROM_ALL ${IFILE})
+    endif()
+endfunction()
