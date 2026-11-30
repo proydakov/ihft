@@ -2,7 +2,7 @@
 
 <span style="display: inline-block;">
 
-[![BSD 3 License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/proydakov/ihft/blob/master/LICENSE)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/proydakov/ihft/blob/master/LICENSE)
 </span>
 
 > Life is too short for a malloc.
