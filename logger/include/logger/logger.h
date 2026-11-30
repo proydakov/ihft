@@ -20,6 +20,8 @@ consteval size_t compiletime_args_count(Args&& ... args)
     return sizeof...(args);
 }
 
+// The format string is not copied: it must have static storage duration and
+// outlive the event. Async mode formats queued events after the caller returns.
 #define IHFT_LOG_IMPL(level, pattern, ...) \
 do \
 { \

@@ -31,6 +31,36 @@ If compile-time estimated event size is above logger_event::ITEM_SIZE threshold 
 Events containing dynamic data could be trimmed to fit into the internal fixed storage.
 The trimming policy is set via logger_contract<> template class specialization.
 
+### Format string lifetime
+
+Use the `IHFT_LOG_*` macros for normal logging:
+
+```cpp
+IHFT_LOG_INFO("Hello {} {}!!!", "world", 1024);
+```
+
+The macros validate the number of `{}` placeholders at compile time, but they do not own the format string.
+The format string must have static storage duration and must outlive the event, because in asynchronous mode
+the event is formatted later by the logger thread.
+
+Safe:
+
+```cpp
+IHFT_LOG_INFO("value: {}", value);
+static constexpr char format[] = "value: {}";
+IHFT_LOG_INFO(format, value);
+```
+
+Unsafe:
+
+```cpp
+constexpr char format[] = "value: {}"; // automatic storage, dies with the function
+IHFT_LOG_INFO(format, value);
+```
+
+The same lifetime rule applies when constructing `logger_event` directly. Prefer the logging macros and
+string literals; do not pass a local or dynamically built format buffer.
+
 ## Quick start
 
 One can use the logging system in a fairly simple way:
