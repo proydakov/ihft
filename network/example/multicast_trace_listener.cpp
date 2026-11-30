@@ -43,7 +43,7 @@ int main(int argc, char* argv[])
     char msgbuf[4096];
     while(true)
     {
-        unsigned addrlen = sizeof(addr);
+        socklen_t addrlen = sizeof(addr);
         ssize_t const nbytes = recvfrom(
             fd,
             msgbuf,
@@ -57,7 +57,10 @@ int main(int argc, char* argv[])
             return EXIT_FAILURE;
         }
         msgbuf[static_cast<size_t>(nbytes)] = '\0';
-        std::printf("from: %s message: %s\n", inet_ntoa(addr.sin_addr), msgbuf);
+        char from_ip[INET_ADDRSTRLEN];
+        std::printf("from: %s message: %s\n",
+            ihft::network::format_ipv4(addr.sin_addr, from_ip),
+            msgbuf);
      }
 
     return EXIT_SUCCESS;

@@ -7,6 +7,7 @@
 #include "arg_helper.h"
 #include "multicast_helper.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -62,13 +63,17 @@ int main(int argc, char* argv[])
     for(unsigned i = 0; i < 1'000'000'000; i++)
     {
         struct timespec tp;
-        ::clock_gettime(CLOCK_REALTIME, &tp);
-        long const start_micro = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
+        if (::clock_gettime(CLOCK_REALTIME, &tp) != 0)
+        {
+            std::perror("clock_gettime");
+            return EXIT_FAILURE;
+        }
+        std::int64_t const start_ns = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
 
         ssize_t const nbytes = sendto(
             fd,
-            &start_micro,
-            sizeof(start_micro),
+            &start_ns,
+            sizeof(start_ns),
             0,
             (struct sockaddr*) &addr,
             sizeof(addr)

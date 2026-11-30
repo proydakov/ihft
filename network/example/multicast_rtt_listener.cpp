@@ -7,6 +7,7 @@
 #include "arg_helper.h"
 #include "multicast_helper.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -45,7 +46,7 @@ int main(int argc, char* argv[])
     char msgbuf[4096];
     while(true)
     {
-        unsigned addrlen = sizeof(addr);
+        socklen_t addrlen = sizeof(addr);
         ssize_t const nbytes = recvfrom(
             fd,
             msgbuf,
@@ -60,16 +61,23 @@ int main(int argc, char* argv[])
             return EXIT_FAILURE;
         }
         struct timespec tp;
-        ::clock_gettime(CLOCK_REALTIME, &tp);
-        long const end_micro = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
-
-        long start_micro = 0;
-        if (nbytes == sizeof(start_micro))
+        if (::clock_gettime(CLOCK_REALTIME, &tp) != 0)
         {
-            std::memcpy(&start_micro, msgbuf, sizeof(start_micro));
-            long const delta = end_micro - start_micro;
+            std::perror("clock_gettime");
+            return EXIT_FAILURE;
+        }
+        std::int64_t const end_ns = tp.tv_sec * 1000 * 1000 * 1000 + tp.tv_nsec;
 
-            std::printf("from: %s time delta: %ld nanoseconds\n", inet_ntoa(addr.sin_addr), delta);
+        std::int64_t start_ns = 0;
+        if (nbytes == sizeof(start_ns))
+        {
+            std::memcpy(&start_ns, msgbuf, sizeof(start_ns));
+            std::int64_t const delta = end_ns - start_ns;
+
+            char from_ip[INET_ADDRSTRLEN];
+            std::printf("from: %s time delta: %lld nanoseconds\n",
+                ihft::network::format_ipv4(addr.sin_addr, from_ip),
+                static_cast<long long>(delta));
         }
      }
 

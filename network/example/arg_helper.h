@@ -47,4 +47,9 @@ inline std::optional<in_addr> parse_ipv4(char const* text) noexcept
     return addr;
 }
 
+inline char const* format_ipv4(in_addr const& address, char (&buffer)[INET_ADDRSTRLEN]) noexcept
+{
+    return ::inet_ntop(AF_INET, &address, buffer, sizeof(buffer)) ? buffer : "?";
+}
+
 } // namespace ihft::network
