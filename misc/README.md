@@ -13,7 +13,7 @@ namespace ihft::misc
 class config_helper final
 ```
 
-Unix singnal helper with several methods [signal_helper](include/misc/signal_helper.h)
+Unix signal helper with several methods [signal_helper](include/misc/signal_helper.h)
 
 ```cpp
 namespace ihft::misc

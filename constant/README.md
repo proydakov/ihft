@@ -1,4 +1,4 @@
-# ihft::compiler
+# ihft::constant
 
 This module contains various useful compile-time constants.
 
