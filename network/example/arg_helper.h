@@ -49,6 +49,11 @@ inline std::optional<in_addr> parse_ipv4(char const* text) noexcept
     return addr;
 }
 
+inline bool is_multicast_ipv4(in_addr const& address) noexcept
+{
+    return (ntohl(address.s_addr) & 0xF0000000u) == 0xE0000000u;
+}
+
 inline char const* format_ipv4(in_addr const& address, char (&buffer)[INET_ADDRSTRLEN]) noexcept
 {
     return ::inet_ntop(AF_INET, &address, buffer, sizeof(buffer)) ? buffer : "?";

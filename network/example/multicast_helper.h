@@ -65,6 +65,12 @@ inline std::optional<int> create_multicast_listener(const char* const group, con
         return std::nullopt;
     }
 
+    if (not is_multicast_ipv4(*group_address))
+    {
+        std::printf("not a multicast group: %s\n", group);
+        return std::nullopt;
+    }
+
     in_addr source_address{};
     source_address.s_addr = htonl(INADDR_ANY);
     if (source_iface != nullptr)

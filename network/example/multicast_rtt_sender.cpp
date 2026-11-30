@@ -40,6 +40,12 @@ int main(int argc, char* argv[])
         return EXIT_FAILURE;
     }
 
+    if (not ihft::network::is_multicast_ipv4(*group_address))
+    {
+        std::printf("not a multicast group: %s\n", group);
+        return EXIT_FAILURE;
+    }
+
     auto const opt = ihft::network::create_multicast_sender(source_iface);
     if (!opt)
     {
