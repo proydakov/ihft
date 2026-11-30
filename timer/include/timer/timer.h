@@ -21,7 +21,8 @@ namespace ihft::timer
 inline std::uint64_t cpu_counter() noexcept
 {
 #if defined(__x86_64__)
-    return __rdtsc();
+    unsigned aux{};
+    return __rdtscp(&aux);
 #elif defined(__aarch64__)
     #if defined(__APPLE__)
     // Apple silicon does not expose the cycle counter through an intrinsic;
