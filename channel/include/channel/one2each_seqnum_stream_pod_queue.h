@@ -106,6 +106,9 @@ public:
     one2each_seqnum_stream_pod_queue(const one2each_seqnum_stream_pod_queue&) = delete;
     one2each_seqnum_stream_pod_queue& operator=(const one2each_seqnum_stream_pod_queue&) = delete;
 
+    // Broadcast queue: the slot can be reused only after every registered
+    // reader has consumed it. try_write() never blocks; it returns false while
+    // any reader is still behind. Reader lifetime rules are in channel/README.md.
     bool try_write(event_t&& event) noexcept
     {
         counter_t const counter = static_cast<counter_t>(m_impl.readers_count());

@@ -172,6 +172,11 @@ public:
     one2each_seqnum_stream_object_queue(const one2each_seqnum_stream_object_queue&) = delete;
     one2each_seqnum_stream_object_queue& operator=(const one2each_seqnum_stream_object_queue&) = delete;
 
+    // Broadcast queue: the slot can be reused only after every registered
+    // reader has consumed it. A reader releases its part when the guard returned
+    // by try_read() is destroyed. try_write() never blocks; it returns false
+    // while any reader is still behind. Reader lifetime rules are in
+    // channel/README.md.
     bool try_write(event_t&& event) noexcept
     {
         static_assert(std::is_nothrow_move_constructible_v<event_t>);

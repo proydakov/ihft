@@ -15,6 +15,22 @@ The module contains an implementation for four types of channels:
 - one writer to each reader (aka single producer multiple consumer) for POD structs.
 - one writer to each reader (aka single producer multiple consumer) for complex movable classes with RAII support.
 
+## one2each backpressure and reader lifetime
+
+`one2each` is a broadcast-style channel: every event is delivered to every registered reader. All readers share the same ring-buffer slots, so a slot can be reused only after **all** readers have consumed the event.
+
+This is expected behavior and has several consequences:
+
+- `try_write()` never blocks. It returns `false` while the next slot is not free. For `one2each` this usually means the queue is full, but it can also mean that at least one reader has not consumed the next event yet.
+- Writer progress depends on the slowest reader. A slow reader applies backpressure to the writer and, indirectly, to all other readers.
+- The reader set is fixed at construction. There is no reader registration or deregistration, and `MAX_READERS` is currently 64.
+- If a reader stops making progress, exits, or holds an object guard, the writer can remain blocked on that slot forever. Do not stop or destroy a reader while the writer is expected to continue.
+- For object queues, the slot is released when the returned guard is destroyed, not when `try_read()` returns. Keep guards short-lived and do not store them in long-lived containers.
+- Use one writer thread and one thread per reader. Reader and writer objects are move-only and internally non-atomic; do not share the same reader or writer object between threads.
+- Queue capacity should absorb the slowest reader's jitter, but capacity only delays a stall: it does not remove the requirement that every registered reader keeps progressing.
+
+`one2one` does not have this coupling: its writer depends only on its single reader.
+
 ## Quick start
 
 Working with channels begins with the creation of a pair `{writer, readers}` using the factory.
