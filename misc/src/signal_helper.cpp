@@ -1,11 +1,10 @@
-#pragma once
+#include <misc/signal_helper.h>
 
 #include <cstring>
 
 namespace ihft::misc
 {
 
-[[nodiscard("Please check change signal handler result")]]
 bool setup_sigaction_handler(sa_sigaction_t action, std::initializer_list<int> signals, std::optional<int> flags)
 {
     struct sigaction newhandler;
@@ -34,7 +33,6 @@ bool setup_sigaction_handler(sa_sigaction_t action, std::initializer_list<int> s
     return succeeded;
 }
 
-[[nodiscard("Please check change signal mask for application result")]]
 bool block_application_signals(std::initializer_list<int> signals)
 {
     sigset_t mask;
@@ -49,7 +47,6 @@ bool block_application_signals(std::initializer_list<int> signals)
     return sigprocmask(SIG_BLOCK, &mask, nullptr) == 0;
 }
 
-[[nodiscard("Please check change signal mask for thread result")]]
 bool block_thread_signals(std::initializer_list<int> signals)
 {
     sigset_t mask;
