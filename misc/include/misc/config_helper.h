@@ -59,6 +59,7 @@ private:
 
 private:
     struct impl;
+
     std::unique_ptr<impl> m_impl;
 };
 
