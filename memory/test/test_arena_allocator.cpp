@@ -9,7 +9,46 @@
 #include <algorithm>
 #include <string_view>
 
+#include <csignal>
+#include <sys/wait.h>
+#include <unistd.h>
+
 using namespace ihft::memory;
+
+namespace
+{
+    constexpr int ABORT_EXIT_CODE = 42;
+
+    [[noreturn]] void abort_handler(int) noexcept
+    {
+        ::_exit(ABORT_EXIT_CODE);
+    }
+
+    template<typename F>
+    void require_abort(F&& action)
+    {
+        pid_t const pid = ::fork();
+        REQUIRE( pid >= 0 );
+
+        if (pid == 0)
+        {
+            // Replace Catch2's SIGABRT handler. The child reports a successful
+            // abort by exiting with a dedicated code.
+            struct sigaction handler{};
+            handler.sa_handler = &abort_handler;
+            sigemptyset(&handler.sa_mask);
+            (void)::sigaction(SIGABRT, &handler, nullptr);
+
+            action();
+            ::_exit(0);
+        }
+
+        int status = 0;
+        REQUIRE( ::waitpid(pid, &status, 0) == pid );
+        REQUIRE( WIFEXITED(status) );
+        REQUIRE( WEXITSTATUS(status) == ABORT_EXIT_CODE );
+    }
+}
 
 TEST_CASE("chars placing STL-api")
 {
@@ -47,10 +86,6 @@ TEST_CASE("chars placing STL-api")
 
     REQUIRE(view == etalon);
 
-    auto typed5 = arena.typed_allocator<char>();
-    auto p5 = typed5.allocate(1);
-    REQUIRE(static_cast<void*>(p5) == nullptr);
-
     typed1.deallocate(p1, 6);
     typed2.deallocate(p2, 6);
     typed3.deallocate(p3, 4);
@@ -66,9 +101,6 @@ TEST_CASE("reset arena")
     auto typed1 = arena.typed_allocator<char>();
     auto p1 = typed1.allocate(sizeof(buffer));
     REQUIRE(static_cast<void*>(p1) == static_cast<void*>(buffer));
-
-    auto p2 = typed1.allocate(1);
-    REQUIRE(static_cast<void*>(p2) == nullptr);
 
     arena.reset();
 
@@ -150,47 +182,39 @@ TEST_CASE("struct with tail extra data")
     REQUIRE(data.arena.used() >= data_size);
 }
 
-TEST_CASE("failed allocation keeps arena state")
+TEST_CASE("misaligned allocation failure aborts")
 {
     alignas(8) char buffer[8] = { };
 
     // origin is misaligned, so the allocator needs padding before the payload
     arena_allocator arena(buffer + 1, sizeof(buffer) - 3);
-
     auto typed = arena.typed_allocator<std::uint64_t>();
 
-    REQUIRE(arena.used() == 0);
-
-    // padding jumps past the end of the arena, so the allocation fails
-    REQUIRE(typed.allocate(1) == nullptr);
-    REQUIRE(arena.used() == 0);
+    require_abort([&] {
+        (void)typed.allocate(1);
+    });
 }
 
-TEST_CASE("failed allocation doesn't consume space")
+TEST_CASE("arena exhaustion aborts")
 {
     alignas(8) char buffer[8] = { };
     arena_allocator arena(buffer, sizeof(buffer));
+    auto typed = arena.typed_allocator<std::uint64_t>();
 
-    auto typed64 = arena.typed_allocator<std::uint64_t>();
-    auto typed8 = arena.typed_allocator<char>();
-
-    REQUIRE(typed64.allocate(2) == nullptr);
-    REQUIRE(arena.used() == 0);
-
-    auto p = typed8.allocate(4);
-    REQUIRE(p == buffer);
-    REQUIRE(arena.used() == 4);
+    require_abort([&] {
+        (void)typed.allocate(2);
+    });
 }
 
-TEST_CASE("overflow in element count is rejected")
+TEST_CASE("overflowing allocation aborts")
 {
     alignas(8) char buffer[64] = { };
     arena_allocator arena(buffer, sizeof(buffer));
 
     auto typed = arena.typed_allocator<std::uint16_t>();
-
     auto const huge = (std::numeric_limits<std::size_t>::max() / sizeof(std::uint16_t)) + 1;
 
-    REQUIRE(typed.allocate(huge) == nullptr);
-    REQUIRE(arena.used() == 0);
+    require_abort([&] {
+        (void)typed.allocate(huge);
+    });
 }
