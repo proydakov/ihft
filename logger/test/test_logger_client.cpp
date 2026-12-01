@@ -1,9 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <logger/logger.h>
 #include <logger/logger_event.h>
 #include <logger/logger_client.h>
 #include <logger/logger_adapter.h>
 #include <logger/logger_listener.h>
+
+#include <thread>
 
 using namespace ihft::logger;
 
@@ -64,4 +67,39 @@ TEST_CASE("log simple event")
         REQUIRE( listener.m_cnt == i );
         REQUIRE( listener.m_last == "args constexpr: C++ IHFT iter: " + std::to_string(i));
     }
+}
+
+TEST_CASE("dispatch drains events from stopped producer threads")
+{
+    auto listener = std::make_shared<test_logger_listener>();
+
+    REQUIRE( listener );
+
+    logger_adapter::replace_listener(listener);
+    logger_adapter::change_mode(logger_adapter::mode_t::async);
+
+    // Drop anything left by earlier test cases before taking the baseline.
+    while (logger_adapter::dispatch()) {}
+
+    auto const before = listener->m_cnt;
+
+    std::thread producer([] {
+        logger_adapter::logger_client_thread_guard guard;
+
+        for(size_t i = 1; i <= 3; i++)
+        {
+            IHFT_LOG_INFO("async event: {}", i);
+        }
+    });
+    producer.join();
+
+    // Async mode must not deliver immediately; the producer thread is gone.
+    REQUIRE( listener->m_cnt == before );
+
+    // This is the shutdown sequence used by engine_main.
+    while (logger_adapter::dispatch()) {}
+
+    REQUIRE( listener->m_cnt == before + 3 );
+
+    logger_adapter::change_mode(logger_adapter::mode_t::synch);
 }

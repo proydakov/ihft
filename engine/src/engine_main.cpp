@@ -8,6 +8,8 @@
 #include <misc/config_helper.h>
 #include <misc/signal_helper.h>
 
+#include <types/scope_exit.h>
+
 #include <logger/logger_adapter.h>
 
 #include <cstddef>
@@ -228,6 +230,20 @@ namespace ihft::engine
             });
         }
 
+        bool const has_log_task(cpu_cfg.get_name_2_cpu().contains(LOGGER_TASK));
+
+        if (has_log_task)
+        {
+            logadap::change_mode(logadap::mode_t::async);
+        }
+
+        auto back_to_sync = ihft::types::make_scope_exit([&]() {
+            if (has_log_task)
+            {
+                logadap::change_mode(logadap::mode_t::synch);
+            }
+        });
+
         std::cout << "creating engine..." << std::endl;
 
         auto engine_res = impl::engine::create(cpu_cfg, std::move(storage), g_until);
@@ -238,15 +254,14 @@ namespace ihft::engine
             return EXIT_FAILURE;
         }
 
-        if (cpu_cfg.get_name_2_cpu().contains(LOGGER_TASK))
-        {
-            logadap::change_mode(logadap::mode_t::async);
-        }
-
         std::cout << "engine joining..." << std::endl;
 
         auto& engine = engine_res.value();
-        if (not engine->join())
+        bool const joined_failed = not engine->join();
+
+        while(logadap::dispatch());
+
+        if (joined_failed)
         {
             std::cerr << "engine task failed to start or bind to CPU" << std::endl;
             return EXIT_FAILURE;
