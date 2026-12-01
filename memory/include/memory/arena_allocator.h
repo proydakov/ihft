@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 
 namespace ihft::memory
 {
@@ -32,11 +33,12 @@ struct arena_allocator
             auto const aligned = (misalign == 0) ? current : current + (alignof(T) - misalign);
 
             // The alignment padding doesn't fit or the request is too big.
-            // Do not change the arena state in that case. The division guards
-            // against overflow of n * sizeof(T).
+            // Arena exhaustion is fatal: as an STL allocator, allocate() must
+            // not return nullptr. The division guards against overflow of
+            // n * sizeof(T).
             if (aligned > end || n > (end - aligned) / sizeof(T))
             {
-                return nullptr;
+                std::abort();
             }
 
             m_arena.m_current_arena_ptr = reinterpret_cast<char*>(aligned + n * sizeof(T));
