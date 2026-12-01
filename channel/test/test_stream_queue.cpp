@@ -371,22 +371,36 @@ void one2_stream_queue_concurrent_write_and_read(std::size_t readers_count)
         {
             std::size_t expected = 0;
 
+            auto const consume = [&expected, &failures](std::size_t value)
+            {
+                if (value != expected)
+                {
+                    failures.fetch_add(1, std::memory_order_relaxed);
+                }
+
+                expected++;
+            };
+
             for(;;)
             {
                 auto const value = reader.try_read();
                 if (value)
                 {
-                    if (static_cast<std::size_t>(*value) != expected)
-                    {
-                        failures.fetch_add(1, std::memory_order_relaxed);
-                    }
-
-                    expected++;
+                    consume(static_cast<std::size_t>(*value));
                     continue;
                 }
 
                 if (producer_done.load(std::memory_order_acquire))
                 {
+                    // The producer may have published the next event between
+                    // the failed try_read() and the done load. Check once more
+                    // before deciding that the queue is exhausted.
+                    if (auto const last = reader.try_read())
+                    {
+                        consume(static_cast<std::size_t>(*last));
+                        continue;
+                    }
+
                     break;
                 }
 
