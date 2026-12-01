@@ -7,7 +7,7 @@
 #include <sched.h>
 #endif
 
-namespace ihft::impl
+namespace ihft::platform
 {
 
 class cmdline

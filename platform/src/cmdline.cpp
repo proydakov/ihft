@@ -1,4 +1,4 @@
-#include <platform/private/cmdline.h>
+#include <platform/cmdline.h>
 #include <platform/process_cpu_list.h>
 
 #include <cstring>
@@ -6,7 +6,7 @@
 #include <charconv>
 #include <string_view>
 
-namespace ihft::impl
+namespace ihft::platform
 {
 
 static_assert(sizeof(cmdline) == 3 * sizeof(std::bitset<cmdline::MAX_CPUS>), "cmdline must contain exactly three cpu bitsets");

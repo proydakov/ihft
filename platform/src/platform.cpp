@@ -10,7 +10,7 @@ namespace
 
 #ifdef __linux__
 
-#include <platform/private/cmdline.h>
+#include <platform/cmdline.h>
 
 #include <cstring>
 #include <fstream>
@@ -25,7 +25,7 @@ namespace
 
 namespace
 {
-    static const ihft::impl::cmdline g_cmdline("/proc/cmdline");
+    static const ihft::platform::cmdline g_cmdline("/proc/cmdline");
 
     struct default_cpuset_t final
     {

@@ -36,9 +36,9 @@ namespace ihft::logger
 /// In Asynchronous mode, it calls the `dispatch()` method in a separate thread.
 ///
 /// Each logging thread owns a client until process exit; clients are not
-/// unregistered. Reserve one thread for the adapter and keep the number of
-/// additional client-owning threads within the MAX_CPUS - 1 budget described
-/// in logger/README.md.
+/// unregistered. The adapter keeps at most MAX_CPUS clients in total,
+/// including its main-thread client, so at most MAX_CPUS - 1 additional
+/// threads can register clients. See logger/README.md.
 ///
 
 class logger_client;
