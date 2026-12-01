@@ -3,6 +3,8 @@
 #include "ring_buffer_factory.h"
 #include "one2one_seqnum_bucket.h"
 
+#include <optional>
+
 namespace ihft::channel::impl
 {
 

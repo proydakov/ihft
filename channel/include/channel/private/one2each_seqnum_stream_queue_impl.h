@@ -4,6 +4,7 @@
 #include "one2each_seqnum_bucket.h"
 
 #include <limits>
+#include <optional>
 
 namespace ihft::channel::impl
 {
