@@ -61,6 +61,17 @@ IHFT_LOG_INFO(format, value);
 The same lifetime rule applies when constructing `logger_event` directly. Prefer the logging macros and
 string literals; do not pass a local or dynamically built format buffer.
 
+### Thread-client limit
+
+Every thread that logs must create a `logger_client_thread_guard`. The guard currently does not unregister its
+client: a client owns a 4096-slot queue and a fixed event pool of about 16 MiB, and that memory stays allocated
+until process exit. Treat the number of logging threads as a fixed budget, not as a dynamically reclaimable resource.
+
+The platform caps CPU ids at `MAX_CPUS` (currently 1024). Reserve one client slot for the logger adapter thread,
+so the documented budget is at most `MAX_CPUS - 1` additional client-owning threads. This is an operational limit,
+not a runtime-enforced check: the adapter pre-reserves storage for `get_total_cpus()` clients, but it does not
+reject additional registrations.
+
 ## Quick start
 
 One can use the logging system in a fairly simple way:
