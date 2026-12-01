@@ -67,10 +67,10 @@ Every thread that logs must create a `logger_client_thread_guard`. The guard cur
 client: a client owns a 4096-slot queue and a fixed event pool of about 16 MiB, and that memory stays allocated
 until process exit. Treat the number of logging threads as a fixed budget, not as a dynamically reclaimable resource.
 
-The platform caps CPU ids at `MAX_CPUS` (currently 1024). Reserve one client slot for the logger adapter thread,
-so the documented budget is at most `MAX_CPUS - 1` additional client-owning threads. This is an operational limit,
-not a runtime-enforced check: the adapter pre-reserves storage for `get_total_cpus()` clients, but it does not
-reject additional registrations.
+The platform caps CPU ids at `MAX_CPUS` (currently 1024). The adapter keeps at most `MAX_CPUS` clients in total,
+including the main-thread client created by the adapter itself. Therefore at most `MAX_CPUS - 1` additional threads
+can register clients. The limit is checked while registering a client; an attempt beyond the limit returns an empty
+client, so logging from that thread becomes a no-op. The adapter pre-reserves storage for `get_total_cpus()` clients.
 
 ## Quick start
 

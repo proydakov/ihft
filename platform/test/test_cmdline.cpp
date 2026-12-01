@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include <platform/private/cmdline.h>
+#include <platform/cmdline.h>
 #include <platform/process_cpu_list.h>
 #include <types/temp_file.h>
 
@@ -33,7 +33,7 @@ void test_impl(temp_file const& file, std::vector<unsigned> result)
     std::vector<unsigned> data_nohz_fulled;
     std::vector<unsigned> data_rcu_nocbsed;
 
-    ihft::impl::cmdline cmdline(file.fpath().c_str());
+    ihft::platform::cmdline cmdline(file.fpath().c_str());
 
     for(unsigned cpu = 0; cpu < 64; cpu++)
     {
@@ -124,7 +124,7 @@ TEST_CASE("process_cpu_list: ignores malformed tokens")
 
 TEST_CASE("process_cpu_list: caps ranges at MAX_CPUS")
 {
-    constexpr std::size_t max_cpus = ihft::impl::cmdline::MAX_CPUS;
+    constexpr std::size_t max_cpus = ihft::platform::cmdline::MAX_CPUS;
 
     auto const capped = collect_cpu_list("0-4294967295");
     REQUIRE( capped.size() == max_cpus );
@@ -158,7 +158,7 @@ TEST_CASE("cmdline out-of-range cpu query returns false")
     temp_file file("cmdline_high_query.txt",
         "BOOT_IMAGE=/boot/vmlinuz auto isolcpus=2 nohz_full=2 rcu_nocbs=2 quiet\r\n");
 
-    ihft::impl::cmdline cmdline(file.fpath().c_str());
+    ihft::platform::cmdline cmdline(file.fpath().c_str());
 
     REQUIRE( cmdline.is_isolated(2) );
     REQUIRE_FALSE( cmdline.is_isolated(9999) );

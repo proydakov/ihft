@@ -6,6 +6,7 @@
 #include <logger/private/logger_impl.h>
 
 #include <platform/platform.h>
+#include <platform/cmdline.h>
 
 #include <mutex>
 #include <cstring>
@@ -97,13 +98,18 @@ std::shared_ptr<logger_client> logger_adapter::register_logger_client(logger_ada
 {
     if (adapter)
     {
+        auto& impl = *adapter->m_impl;
+        std::unique_lock lock(impl.mutex);
+
+        if(impl.producers.size() == ihft::platform::cmdline::MAX_CPUS)
+        {
+            return {};
+        }
+
         auto opt = channel::channel_factory::make<queue_t>(aimpl::QUEUE_SIZE, 1, std::make_unique<alloc_t>(aimpl::QUEUE_SIZE));
         if (opt)
         {
-            auto& impl = *adapter->m_impl;
             auto& [producer, consumers] = *opt;
-
-            std::unique_lock lock(impl.mutex);
 
             impl.producers.emplace_back(new logger_client(std::move(producer), impl.mode == mode_t::synch));
             impl.consumers.emplace_back(std::move(consumers.front()));
