@@ -1,0 +1,2 @@
+ihft_add_test(test_timer)
+target_link_libraries(test_timer PRIVATE ihft_timer)
