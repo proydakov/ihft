@@ -24,11 +24,6 @@ inline std::uint64_t cpu_counter() noexcept
     unsigned aux{};
     return __rdtscp(&aux);
 #elif defined(__aarch64__)
-    #if defined(__APPLE__)
-    // Apple silicon does not expose the cycle counter through an intrinsic;
-    // mach_absolute_time() is the documented monotonic tick source.
-    return mach_absolute_time();
-    #else
     // Read the virtual counter. The "memory" clobber prevents the compiler
     // from reordering surrounding code across the measurement point.
     std::uint64_t value{};
@@ -36,7 +31,6 @@ inline std::uint64_t cpu_counter() noexcept
     // Умножение на 100 это моя оценка в сравнении с x64_86.
     // Таймер на ARM тикает явно не так часто как на amd64.
     return value * 100;
-    #endif
 #else
     return 0;
 #endif
