@@ -27,9 +27,9 @@ examples; it is outside the current scope.
 - [Multicast RTT listener](example/multicast_rtt_listener.cpp)
 - [Multicast trace listener](example/multicast_trace_listener.cpp)
 
-The examples are standalone demonstrations, not a reusable production networking layer. They use blocking sockets,
-do not add message framing or retransmission, and generally run until an error or process signal. Multicast also
-requires network/interface support and may require permissions or routing configuration.
+The examples are standalone demonstrations, not a reusable production networking layer.
+They use blocking sockets, do not add message framing or retransmission, and generally run until an error or process signal.
+Multicast also requires network/interface support and may require permissions or routing configuration.
 
 ## Shared helpers
 

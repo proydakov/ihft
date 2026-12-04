@@ -17,12 +17,10 @@ inline void cpu_pause() noexcept;
 `cpu_counter` reads the platform tick counter:
 
 - x86_64: `RDTSCP`;
-- aarch64 Linux: `CNTVCT_EL0`, currently multiplied by 100 as a rough x86 comparison;
-- aarch64 macOS: `mach_absolute_time()`;
+- aarch64 Linux/MacOS: `CNTVCT_EL0`, currently multiplied by 100 as a rough x86 comparison;
 - other architectures: returns `0`.
 
-The value is a platform-specific counter, not portable nanoseconds or core cycles. Use it only for differences
-measured on the same CPU. For wall-clock time use `std::chrono::steady_clock`.
+The value is a platform-specific counter, not portable nanoseconds or core cycles. Use it only for differences measured on the same CPU. For wall-clock time use `std::chrono::steady_clock`.
 
 ## cpu_pause
 

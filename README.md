@@ -3,6 +3,7 @@
 <span style="display: inline-block;">
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/proydakov/ihft/blob/master/LICENSE)
+
 </span>
 
 > Life is too short for a malloc.
@@ -211,4 +212,3 @@ The IHFT framework requires:
 # Projects
 
 [LMAX Disruptor](https://lmax-exchange.github.io/disruptor/)
-
