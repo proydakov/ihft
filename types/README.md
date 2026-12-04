@@ -18,8 +18,7 @@ Source: [box.h](include/types/box.h)
 
 ## function_ref
 
-`function_ref<Ret(Params...)>` is a non-owning reference to a callable. It avoids heap allocation and is intended
-for function parameters that are not stored beyond the call.
+`function_ref<Ret(Params...)>` is a non-owning reference to a callable. It avoids heap allocation and is intended for function parameters that are not stored beyond the call.
 
 ```cpp
 template<typename Ret, typename ... Params>

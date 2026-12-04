@@ -24,12 +24,13 @@ It contains a lot of methods for detecting system configuration or change some r
   `is_swap_active`, `is_transparent_hugepages_active`;
 - machine information: `get_total_cpus`.
 
-The Linux implementation reads `/proc/cmdline`, `/proc/meminfo`, `/proc/swaps` and `/sys`. On macOS, Linux-specific
-detectors are conservative stubs (`false`/`0`/`true`) and should not be treated as real low-latency validation.
+The Linux implementation reads `/proc/cmdline`, `/proc/meminfo`, `/proc/swaps` and `/sys`.
+On macOS, Linux-specific detectors are conservative stubs (`false`/`0`/`true`) and should not be treated as real low-latency validation.
 
 ## CPU lists
 
 [process_cpu_list.h](include/platform/process_cpu_list.h) parses CPU lists such as `1,2,3` and `1-3,5-7`.
+
 The current implementation caps ids at `cmdline::MAX_CPUS` (1024).
 
 ## Examples
