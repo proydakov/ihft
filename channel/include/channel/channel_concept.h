@@ -13,10 +13,14 @@ namespace ihft::channel
     ;
 
     template<typename T>
-    concept complex_event = std::is_nothrow_move_constructible_v<T>;
+    concept complex_event = std::is_nothrow_move_constructible_v<T> &&
+                            std::is_nothrow_destructible_v<T>
+    ;
 
     template<typename T>
     concept plain_event = std::is_trivially_copyable_v<T> &&
-                          std::is_nothrow_move_constructible_v<T>
+                          std::is_nothrow_copy_constructible_v<T> &&
+                          std::is_nothrow_move_constructible_v<T> &&
+                          std::is_nothrow_destructible_v<T>
     ;
 }

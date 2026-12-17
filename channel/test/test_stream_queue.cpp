@@ -41,6 +41,18 @@ namespace
         std::size_t length{};
     };
 
+    struct throwing_destructor final
+    {
+        ~throwing_destructor() noexcept(false)
+        {
+        }
+    };
+
+    static_assert(complex_event<packet_t>);
+    static_assert(plain_event<packet_t>);
+    static_assert(!complex_event<throwing_destructor>);
+    static_assert(!plain_event<throwing_destructor>);
+
     [[maybe_unused]] bool operator==(const packet_t& p1, const packet_t& p2) noexcept
     {
         return p1.header_id == p2.header_id && p1.length == p2.length;
